@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081128">
+<meta name="description" content="一场会落在窗口上的雪。拖动窗口，扫掉积雪，试试碰一下举牌的小幽灵。">
+<meta property="og:title" content="Frostlet · 让雪落在你的窗口上">
+<meta property="og:description" content="用鼠标或手指扫开积雪。那只举牌的小幽灵，好像不想让你碰它。">
+<meta property="og:image" content="https://zhoubingchuan.github.io/Frostlet/preview.png">
+<title>Frostlet · 桌面飘雪</title>
+<link rel="icon" href="./icon.png">
+<link rel="stylesheet" href="./style.css">
+<script defer src="./scene.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="snow" viewBox="0 0 24 24">
+    <path d="M12 1v22M8.5 3.6 12 7l3.5-3.4m-7 16.8L12 17l3.5 3.4M2.5 6.5l19 11M3 11l4.7-1.4L6.6 5m10.8 14-1.1-4.6L21 13m.5-6.5-19 11m18.5-6.5-4.7-1.4L17.4 5M6.6 19l1.1-4.6L3 13"/>
+  </symbol>
+  <symbol id="spirit" viewBox="0 0 24 24">
+    <path d="M4 20.8V10a8 8 0 0 1 16 0v10.8c0 .7-.4.9-1 .6l-3-2-4 2.2-4-2.2-3 2c-.6.3-1 .1-1-.6Z"/><path d="M9 10.4v1.8m6-1.8v1.8" stroke-width="2.2"/>
+  </symbol>
+  <symbol id="restore" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.9 7.8"/></symbol>
+  <symbol id="clear" viewBox="0 0 24 24"><path d="M3 3l18 18M2 12c1-2.3 2.6-4.2 5-5.4M11 5.2c4.7-.4 8.9 2.4 11 6.8-.8 1.6-1.8 2.9-3 4M2 12c2.8 5.5 9.1 8.4 15 5.4M9.8 9.8a3 3 0 0 0 4.4 4.4"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5M3 15v5a1 1 0 0 0 1 1h5m6 0h5a1 1 0 0 0 1-1v-5"/></symbol>
+  <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+</svg>
+<main id="desk" aria-label="互动雪景">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <section class="window" id="calendar" aria-label="日历">
+    <div class="glass">
+      <div class="title">
+        <div class="controls">
+          <button aria-label="关闭日历" title="关闭日历" data-action="close"></button>
+          <button aria-label="折叠日历" title="折叠或展开" data-action="fold"></button>
+          <button aria-label="缩放日历" title="缩放日历" data-action="zoom"></button>
+        </div>
+        <span class="caption">日历</span>
+      </div>
+      <div class="contents">
+        <div class="month-top">
+          <div><b id="month"></b> <span id="year"></span></div>
+          <div class="month-controls">
+            <button id="prev" title="上个月" aria-label="上个月"><svg><use href="#chevron"/></svg></button>
+            <button id="today">今天</button>
+            <button id="next" title="下个月" aria-label="下个月"><svg><use href="#chevron"/></svg></button>
+          </div>
+        </div>
+        <div id="days"></div>
+      </div>
+    </div>
+    <canvas class="bank" aria-hidden="true"></canvas>
+  </section>
+  <section class="window" id="clock" aria-label="时钟">
+    <div class="glass">
+      <div class="title">
+        <div class="controls">
+          <button aria-label="关闭时钟" title="关闭时钟" data-action="close"></button>
+          <button aria-label="折叠时钟" title="折叠或展开" data-action="fold"></button>
+          <button aria-label="缩放时钟" title="缩放时钟" data-action="zoom"></button>
+        </div>
+        <span class="caption">时钟</span>
+      </div>
+      <div class="contents">
+        <div class="time" role="timer"><div class="tile" id="hour"></div><i></i><div class="tile" id="minute"></div></div>
+        <div id="date"></div>
+      </div>
+    </div>
+    <canvas class="bank" aria-hidden="true"></canvas>
+  </section>
+  <canvas id="flurry" aria-hidden="true"></canvas>
+</main>
+<header>
+  <div class="wordmark"><svg aria-hidden="true"><use href="#snow"/></svg>Frostlet</div>
+  <button id="get"><svg aria-hidden="true"><use href="#download"/></svg>下载 Mac 版</button>
+</header>
+<footer>
+  <aside id="hint" role="status">拖动窗口，扫开积雪，碰碰小幽灵</aside>
+  <nav aria-label="雪景控制">
+    <button id="density" title="切换雪量"><svg><use href="#snow"/></svg><span>大雪</span></button>
+    <button id="summon" title="召唤小幽灵"><svg><use href="#spirit"/></svg>幽灵</button>
+    <button id="reset" title="还原窗口与积雪"><svg><use href="#restore"/></svg>还原</button>
+    <i aria-hidden="true"></i>
+    <button id="clean" title="隐藏界面 (H)"><svg><use href="#clear"/></svg>净屏</button>
+    <button id="full" title="切换全屏" hidden><svg><use href="#expand"/></svg><span>全屏</span></button>
+  </nav>
+</footer>
+<dialog id="download-box" aria-labelledby="dialog-title">
+  <button aria-label="关闭" id="dismiss"><svg><use href="#cross"/></svg></button>
+  <svg id="badge" aria-hidden="true"><use href="#snow"/></svg>
+  <h1 id="dialog-title">把雪带到 Mac 桌面</h1>
+  <p>网页版只能在本页玩。下载后解压，打开 Frostlet，点击菜单栏的雪花就可以调整效果。</p>
+  <p>支持 macOS 13 及以上版本。应用采用本地签名，未经 Apple 公证。若系统拦截，可继续玩网页版，或从 GitHub 查看源码与安装说明。</p>
+  <a id="archive" href="./Frostlet.zip" download><svg><use href="#download"/></svg>下载 Frostlet.zip</a>
+  <a id="source" target="_blank" rel="noopener noreferrer" href="https://github.com/zhoubingchuan/Frostlet">查看 GitHub 源码与安装说明</a>
+</dialog>
+</body>
+</html>
